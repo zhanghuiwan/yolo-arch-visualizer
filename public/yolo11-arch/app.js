@@ -178,7 +178,7 @@ let state = {
 };
 let currentCanvasWidth = SVG_SIZE.width;
 let currentCanvasHeight = SVG_SIZE.height;
-let panState = null;
+let viewportController = null;
 let suppressCanvasClick = false;
 let detailReturnFocusKey = null;
 
@@ -1965,6 +1965,10 @@ function renderDiagram() {
  * panX/panY 为屏幕像素坐标，transform-origin 固定在 (0,0)。
  */
 function applyTransform() {
+  if (viewportController) {
+    viewportController.apply();
+    return;
+  }
   const scaledWidth = Math.max(1, Math.round(currentCanvasWidth * state.zoom));
   const scaledHeight = Math.max(1, Math.round(currentCanvasHeight * state.zoom));
   diagram.setAttribute("width", scaledWidth);
@@ -2225,56 +2229,48 @@ function clampZoom(value) {
 }
 
 /**
- * 以容器中心为锚点缩放。
- * shouldCenter=true 时重置 panX/panY 到 0（即画布左上角对齐容器左上角）。
+ * YOLO 页面与其他模型页面共用同一个画布交互控制器。
+ * 版本切换只改变画布尺寸和节点数据，不再各自维护缩放/拖动逻辑。
  */
-function updateZoom(value, shouldCenter = false) {
-  const rect = diagramScroll.getBoundingClientRect();
-  const oldZoom = state.zoom;
-  // 容器中心在屏幕坐标系中的位置（相对于 diagramScroll 左上角）
-  const centerX = rect.width / 2;
-  const centerY = rect.height / 2;
-  // 容器中心在画布坐标系中的位置（缩放前）
-  const canvasX = (centerX - state.panX) / oldZoom;
-  const canvasY = (centerY - state.panY) / oldZoom;
-  state.zoom = clampZoom(value);
-  if (shouldCenter) {
-    // 重置：让画布左上角对齐容器左上角（不居中），方便用户用抓手拖动
-    state.panX = 0;
-    state.panY = 0;
-  } else {
-    // 保持容器中心指向同一画布点
-    state.panX = centerX - canvasX * state.zoom;
-    state.panY = centerY - canvasY * state.zoom;
+function ensureArchitectureViewport() {
+  if (viewportController) return viewportController;
+  if (!window.ArchitectureViewport) {
+    throw new Error("ArchitectureViewport shared controller was not loaded before the YOLO renderer.");
   }
-  zoomRange.value = Math.round(state.zoom * 100);
-  zoomReadout.textContent = `${Math.round(state.zoom * 100)}%`;
-  applyTransform();
-  updateActiveZoomPreset();
+  viewportController = window.ArchitectureViewport.create({
+    viewport: diagramScroll,
+    canvas: diagram,
+    minZoom: 0.01,
+    maxZoom: 2.2,
+    interactiveSelector: ".node-hit, .unit-card, .zoom-tools, .reference-trigger, .detail-panel, .reference-modal, .compare-modal, button, input, a",
+    getCanvasSize: () => ({ width: currentCanvasWidth, height: currentCanvasHeight }),
+    getView: () => ({ zoom: state.zoom, panX: state.panX, panY: state.panY }),
+    setView: (view) => {
+      state.zoom = view.zoom;
+      state.panX = view.panX;
+      state.panY = view.panY;
+    },
+    onZoomChange: (view) => {
+      zoomRange.value = Math.round(view.zoom * 100);
+      zoomReadout.textContent = `${Math.round(view.zoom * 100)}%`;
+      updateActiveZoomPreset();
+    },
+    onPanEnd: (moved) => {
+      suppressCanvasClick = moved;
+      if (moved) window.setTimeout(() => { suppressCanvasClick = false; }, 0);
+    },
+  });
+  return viewportController;
 }
 
-/**
- * 以鼠标位置（屏幕坐标 clientX/clientY）为锚点缩放。
- */
+/** 以容器中心为锚点缩放；resetPan=true 时将画布左上角对齐容器。 */
+function updateZoom(value, resetPan = false) {
+  return ensureArchitectureViewport().zoomTo(value, resetPan);
+}
+
+/** 以鼠标所在位置为锚点缩放。 */
 function updateZoomAt(value, clientX, clientY) {
-  const rect = diagramScroll.getBoundingClientRect();
-  const anchorX = clientX ?? rect.left + rect.width / 2;
-  const anchorY = clientY ?? rect.top + rect.height / 2;
-  // 鼠标在容器内的局部坐标
-  const localX = anchorX - rect.left;
-  const localY = anchorY - rect.top;
-  const oldZoom = state.zoom;
-  // 鼠标在画布坐标系中的位置
-  const canvasX = (localX - state.panX) / oldZoom;
-  const canvasY = (localY - state.panY) / oldZoom;
-  state.zoom = clampZoom(value);
-  // 调整 pan 让鼠标位置保持指向同一画布点
-  state.panX = localX - canvasX * state.zoom;
-  state.panY = localY - canvasY * state.zoom;
-  zoomRange.value = Math.round(state.zoom * 100);
-  zoomReadout.textContent = `${Math.round(state.zoom * 100)}%`;
-  applyTransform();
-  updateActiveZoomPreset();
+  return ensureArchitectureViewport().zoomAt(value, clientX, clientY);
 }
 
 function updateActiveZoomPreset() {
@@ -2285,22 +2281,11 @@ function updateActiveZoomPreset() {
 }
 
 function fitDiagram() {
-  const w = diagramScroll.clientWidth - 32;
-  const h = diagramScroll.clientHeight - 32;
-  const nextZoom = Math.min(1.2, w / currentCanvasWidth, h / currentCanvasHeight);
-  // 适屏：先重置 pan，再缩放，最后让画布居中显示在容器内
-  state.zoom = clampZoom(nextZoom);
-  const scaledW = currentCanvasWidth * state.zoom;
-  const scaledH = currentCanvasHeight * state.zoom;
-  state.panX = Math.max(0, (diagramScroll.clientWidth - scaledW) / 2);
-  state.panY = Math.max(0, (diagramScroll.clientHeight - scaledH) / 2);
-  zoomRange.value = Math.round(state.zoom * 100);
-  zoomReadout.textContent = `${Math.round(state.zoom * 100)}%`;
-  applyTransform();
-  updateActiveZoomPreset();
+  return ensureArchitectureViewport().fit(32, 1.2);
 }
 
 function bindZoom() {
+  ensureArchitectureViewport();
   document.querySelector("#zoomOut").addEventListener("click", () => updateZoom(state.zoom - 0.12));
   document.querySelector("#zoomIn").addEventListener("click", () => updateZoom(state.zoom + 0.12));
   document.querySelector("#zoomReset").addEventListener("click", () => updateZoom(0.7, true));
@@ -2309,24 +2294,6 @@ function bindZoom() {
     button.addEventListener("click", () => updateZoom(Number(button.dataset.zoom), true));
   });
   zoomRange.addEventListener("input", (event) => updateZoom(Number(event.target.value) / 100));
-  diagramScroll.addEventListener(
-    "wheel",
-    (event) => {
-      // 滚轮直接缩放（以鼠标位置为锚点）；如果用户按住 Shift 则改为平移（垂直方向）
-      // 这样符合"鼠标滚轮缩放、抓手拖动平移"的常见画布交互
-      if (event.shiftKey) {
-        // Shift+滚轮 = 垂直平移
-        event.preventDefault();
-        state.panY -= event.deltaY;
-        applyTransform();
-        return;
-      }
-      event.preventDefault();
-      const factor = Math.exp(-event.deltaY * 0.0015);
-      updateZoomAt(state.zoom * factor, event.clientX, event.clientY);
-    },
-    { passive: false },
-  );
   document.addEventListener("keydown", (event) => {
     if (event.target.closest?.('[role="dialog"]')) return;
     if (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA") return;
@@ -2337,50 +2304,9 @@ function bindZoom() {
   });
 }
 
+/** 兼容原有初始化顺序；实际拖动画布逻辑由共享控制器统一处理。 */
 function bindCanvasPan() {
-  // 基于 transform 的平移：pointerdown 记录起点和当前 pan，pointermove 直接更新 panX/panY。
-  // 不依赖 diagramScroll 的滚动空间，因此即使画布小于容器也能正常拖动。
-  diagramScroll.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0) return;
-    // 点击在节点上、子卡片上、抽屉里都不触发 pan
-    if (event.target.closest?.(".node-hit")) return;
-    if (event.target.closest?.(".unit-card")) return;
-    if (event.target.closest?.(".zoom-tools")) return;
-    panState = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      panX: state.panX,
-      panY: state.panY,
-      moved: false,
-    };
-    diagramScroll.classList.add("is-panning");
-    // 阻止浏览器原生 drag 行为（比如 SVG 元素被拖拽）
-    event.preventDefault();
-  });
-
-  window.addEventListener("pointermove", (event) => {
-    if (!panState || panState.pointerId !== event.pointerId) return;
-    const dx = event.clientX - panState.startX;
-    const dy = event.clientY - panState.startY;
-    if (Math.abs(dx) + Math.abs(dy) > 4) panState.moved = true;
-    state.panX = panState.panX + dx;
-    state.panY = panState.panY + dy;
-    applyTransform();
-    if (panState.moved) event.preventDefault();
-  });
-
-  const finishPan = (event) => {
-    if (!panState) return;
-    if (event && event.pointerId != null && panState.pointerId !== event.pointerId) return;
-    suppressCanvasClick = panState.moved;
-    panState = null;
-    diagramScroll.classList.remove("is-panning");
-    if (suppressCanvasClick) window.setTimeout(() => { suppressCanvasClick = false; }, 0);
-  };
-
-  window.addEventListener("pointerup", finishPan);
-  window.addEventListener("pointercancel", finishPan);
+  ensureArchitectureViewport();
 }
 
 function bindDrawer() {

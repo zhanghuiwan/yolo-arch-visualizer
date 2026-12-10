@@ -1,26 +1,49 @@
 # 通用网络架构描述规范
 
-本项目采用模型定义与渲染引擎分离的方式组织网络结构。
+项目采用模型数据、视觉主题、通用展示组件和视口交互引擎分离的方式组织网络结构。
 
-- Node：算子、模块、阶段或训练组件。
-- Edge：节点之间的数据、位置编码或训练监督关系。
-- Tensor：节点输入输出的数据形状。
-- Layout：节点在画布上的坐标和尺寸，与网络语义分离。
-- View：同一模型的不同视角，例如前向推理、训练与匹配。
-- Details：模块内部结构、关键参数、计算过程和源码链接。
+## 目录职责
+
+- `src/lib/architecture/types.ts`：Node、Edge、Tensor、Layout、View、Theme 等数据类型。
+- `src/lib/architecture/theme.ts`：全站默认视觉主题。
+- `src/lib/architecture/models/`：各模型独立的架构数据。
+- `src/components/architecture/`：可复用的画布、节点、连线、图例、缩放工具栏和详情抽屉。
+- `public/shared/architecture-viewport.js`：统一缩放、平移、适屏、重置和拖动点击冲突处理。YOLO 与 React 模型页共用。
+- `public/yolo11-arch/`：保留 YOLO 版本数据和其专用的结构生成/解释逻辑。
+
+## ArchitectureGraph
+
+- **Node**：算子、模块、阶段或训练组件，包含标题、说明、输入输出 Shape、参数、来源链接和可选 visual 覆盖。
+- **Edge**：节点间的数据、位置编码或训练监督关系，可配置方向锚点、颜色、宽度、虚线和透明度。
+- **Layout**：节点在画布上的 x/y/width/height，与模型语义分离。
+- **View**：同一模型的不同视角，例如前向推理、训练与匹配。
+- **Theme**：画布背景、默认节点样式、按节点类型覆盖的颜色，以及不同连线类型的样式。
+
+## 可复用展示组件
+
+- `ArchitectureCanvas`：组合模式切换、画布、工具栏和详情抽屉。
+- `ArchitectureViewport`：挂载共享视口控制器，提供滚轮缩放、拖动平移、适屏和重置。
+- `ArchitectureNodeCard`：标准、紧凑、阶段和堆叠节点卡片；支持圆角矩形、矩形和胶囊形。
+- `ArchitectureEdge`：通用贝塞尔连线、方向箭头和标签。
+- `ArchitectureLegend`：按模型主题显示节点图例。
+- `ArchitectureZoomControls`：统一缩放滑块、预设比例、适屏和重置。
+- `ArchitectureInspector`：统一模块详情抽屉，展示输入输出 Tensor、参数、结构说明和源码链接。
 
 ## 新增模型
-1. 在 src/lib/architecture/models/ 创建模型定义。
-2. 使用 ArchitectureGraph 描述节点、连接、布局和视图。
+
+1. 在 `src/lib/architecture/models/` 创建模型定义。
+2. 使用 `ArchitectureGraph` 描述节点、连接、布局和视图。
 3. 为节点补充输入输出 Shape、重复次数、参数和解释。
-4. 在模型注册表中登记系列与入口。
-5. 创建页面并复用 ArchitectureCanvas。
+4. 按需设置 `ArchitectureGraph.theme` 或 `ArchitectureNode.visual`，不要修改公共组件中的模型专属硬编码。
+5. 页面复用统一 `ArchitectureCanvas`。
 6. 检查 Edge 引用、Layout 覆盖和视图节点集合。
 7. 执行 typecheck 与 build。
 
 ## 约束
+
 - 模型定义不直接生成 SVG，也不依赖 React。
-- Renderer 不应包含 YOLO、DETR 等模型专属判断。
+- 通用渲染组件不应包含 YOLO、DETR 等模型专属判断。
+- 所有模型必须共享同一套视口交互控制器。
 - 同名模块不代表实现完全相同，必须保留模型特有差异。
 - 重复层可折叠显示，但必须说明重复次数和单层内部结构。
 - 推理前向与训练监督流程分开建模。

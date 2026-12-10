@@ -4,45 +4,66 @@
 
 ## 中文
 
-一个用于理解计算机视觉网络结构的交互式可视化平台。当前包含 YOLOv5、YOLOv8、YOLO11、YOLO26，以及原始 DETR（ResNet-50）。
+交互式计算机视觉网络架构可视化平台。当前包含 YOLOv5、YOLOv8、YOLO11、YOLO26，以及原始 DETR（ResNet-50）。
 
 ### 在线地址
 
 https://zhanghuiwan.github.io/yolo-arch-visualizer/
 
+### 统一展示体验
+
+所有模型架构图共用统一的画布交互标准：
+
+- 鼠标滚轮以指针位置为锚点缩放；Shift + 滚轮垂直平移。
+- 鼠标拖动画布空白区域进行平移，点击模块查看详情。
+- 支持缩放滑块、常用缩放比例、适屏和重置。
+- 模块选中状态、详情抽屉、图例和工具栏采用统一样式。
+- 模块颜色、尺寸、形状、内容、连线颜色和线型均由模型配置控制。
+
 ### 当前模型
 
-- **YOLO 系列**：支持多版本与 n/s/m/l/x 规模切换、可拖拽缩放 SVG 画布、模块展开、Tensor Shape、YAML 缩放规则与版本对比。
-- **DETR**：展示 ResNet-50 Backbone、单尺度特征投影、Flatten、2D Sine Position Encoding、Transformer Encoder / Decoder、Object Queries、分类与 Box Head；训练视图展示 Hungarian Matching、Criterion 与辅助损失。
+- **YOLO 系列**：保留多版本与 n/s/m/l/x 规模切换、模块展开、Tensor Shape、YAML 缩放规则与版本对比。画布缩放和平移逻辑已迁移到共享控制器。
+- **DETR**：使用通用 SVG 画布和可复用节点/连线/图例/缩放/详情组件，展示 ResNet-50、Transformer Encoder–Decoder、Object Queries、预测头，以及 Hungarian Matching 和 Loss。
 
-### 项目设计
+### 项目结构
 
-采用统一架构描述与渲染引擎分离的方式：
+```text
+src/
+  app/                         页面与路由
+  components/
+    architecture/               通用架构展示组件
+      ArchitectureCanvas.tsx    画布组合组件
+      ArchitectureViewport.tsx  画布视口与交互挂载
+      ArchitectureNodeCard.tsx  通用节点卡片
+      ArchitectureEdge.tsx      通用连线
+      ArchitectureLegend.tsx    图例
+      ArchitectureZoomControls.tsx 缩放工具栏
+      ArchitectureInspector.tsx 模块详情抽屉
+    ArchitectureCanvas.tsx      对外统一入口
+  lib/architecture/
+    types.ts                    架构图、节点、连线、主题类型
+    theme.ts                    默认主题
+    models/                     各模型的独立架构数据
+  types/                        全局类型声明
+public/
+  shared/
+    architecture-viewport.js    YOLO 与 React 架构页共用的视口交互引擎
+  yolo11-arch/                   原 YOLO 专用模型数据与渲染器
+```
 
-- `src/lib/architecture/types.ts`：通用 Node / Edge / Tensor / View 类型。
-- `src/lib/architecture/models/`：各模型独立的架构定义。
-- `src/components/ArchitectureCanvas.tsx`：通用 SVG 架构画布与详情检查器。
-- `src/lib/models/registry.ts`：模型系列注册表。
-- `public/yolo11-arch/`：保留的原 YOLO 专用可视化引擎和数据。
+### 新增模型
 
-新增模型时，优先复用通用 ArchitectureGraph 与 ArchitectureCanvas；不要把模型特有逻辑写入公共渲染器。
+1. 在 `src/lib/architecture/models/` 新建模型 Graph 数据。
+2. 用 `ArchitectureGraph` 描述节点、连线、布局、视图和可选主题。
+3. 使用 `ArchitectureNode.visual` 覆盖节点颜色、形状、圆角、徽标和展示变体。
+4. 在页面中复用 `ArchitectureCanvas`，不要为新模型另写缩放、拖动、节点卡片或详情抽屉。
+5. 特殊内容优先扩展可复用组件的配置或插槽，不要把模型专属判断塞进通用视口控制器。
 
-### 技术栈
-
-- Next.js 16 / React 19 / TypeScript
-- 原生 SVG 架构渲染
-- GitHub Pages 静态导出
-
-### 本地运行
+### 本地运行与检查
 
 ```bash
 npm ci
 npm run dev
-```
-
-### 检查与构建
-
-```bash
 npm run typecheck
 npm run build
 ```
@@ -56,7 +77,7 @@ npm run build
 
 An interactive visualizer for computer-vision model architectures. Current coverage includes YOLOv5, YOLOv8, YOLO11, YOLO26, and the original DETR with a ResNet-50 backbone.
 
-The project separates model graph definitions from the shared SVG renderer. Each architecture describes nodes, edges, tensor shapes, layouts, and task-specific views. The original YOLO visualizer is retained while DETR uses the shared ArchitectureGraph and ArchitectureCanvas.
+All architecture pages share the same viewport interaction engine for pointer-anchored wheel zoom, drag-to-pan, fit/reset controls, and click-to-inspect. Reusable React components render node cards, edges, legends, zoom controls, and inspectors. Model-specific colors, dimensions, shapes, and content are supplied through graph data and theme overrides.
 
 ```bash
 npm ci
