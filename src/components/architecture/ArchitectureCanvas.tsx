@@ -49,9 +49,9 @@ export default function ArchitectureCanvas({ graph }: { graph: ArchitectureGraph
   return (
     <section className={styles.root}>
       <div className={styles.modeHeader}>
-        <div className={styles.modeTabs} role="tablist" aria-label="架构视图">
-          <button className={mode === "inference" ? styles.modeTabActive : styles.modeTab} type="button" role="tab" aria-selected={mode === "inference"} onClick={() => changeMode("inference")}>前向推理</button>
-          <button className={mode === "training" ? styles.modeTabActive : styles.modeTab} type="button" role="tab" aria-selected={mode === "training"} onClick={() => changeMode("training")}>训练与匹配</button>
+        <div className="version-switch architecture-mode-switch" role="tablist" aria-label="架构视图">
+          <button className={`version-button${mode === "inference" ? " active" : ""}`} type="button" role="tab" aria-selected={mode === "inference"} onClick={() => changeMode("inference")}>前向推理</button>
+          <button className={`version-button${mode === "training" ? " active" : ""}`} type="button" role="tab" aria-selected={mode === "training"} onClick={() => changeMode("training")}>训练与匹配</button>
         </div>
         <p className={styles.description}>{view.description}</p>
       </div>

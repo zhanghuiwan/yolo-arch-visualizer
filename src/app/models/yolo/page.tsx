@@ -5,6 +5,7 @@ import Script from "next/script";
 import ModelNav from "../../../components/ModelNav";
 import ModelPageHeader from "../../../components/ModelPageHeader";
 import ModelSectionHeading from "../../../components/ModelSectionHeading";
+import ModelMetricStrip from "../../../components/ModelMetricStrip";
 
 export default function YOLOPage() {
   const assetBase = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -30,7 +31,7 @@ export default function YOLOPage() {
       </ModelPageHeader>
 
       <main className="app-shell">
-        <section className="summary-strip" id="summaryStrip" aria-label="当前模型摘要" data-i18n-aria="shell.summaryAria" />
+        <ModelMetricStrip id="summaryStrip" ariaLabel="当前模型摘要" ariaLabelI18n="shell.summaryAria" />
         <ModelSectionHeading kicker="YOLO MODEL GRAPH" title="网络结构与数据流" meta="YOLOv5 · YOLOv8 · YOLO11 · YOLO26" />
         <section className="workspace">
           <div className="diagram-panel">
