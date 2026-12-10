@@ -45,7 +45,7 @@ export default function DEIMv2Page() {
           <a href="https://github.com/Intellindust-AI-Lab/DEIMv2/blob/main/engine/backbone/dinov3_adapter.py" target="_blank" rel="noreferrer">DINOv3 + STA 实现</a>
           <a href="https://github.com/Intellindust-AI-Lab/DEIMv2/blob/main/engine/deim/deim_decoder.py" target="_blank" rel="noreferrer">DEIM Decoder 实现</a>
         </footer>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }

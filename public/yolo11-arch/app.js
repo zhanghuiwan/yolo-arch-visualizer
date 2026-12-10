@@ -2690,7 +2690,9 @@ bindReferenceModal();
 bindCompareModal();
 bindVersionSwitch();
 render();
-window.requestAnimationFrame(() => fitDiagram());
+const initialFitFrame = window.requestAnimationFrame(() => {
+  if (diagramScroll?.isConnected) fitDiagram();
+});
 // 窗口大小变化时仅刷新缩放显示，不强制适屏（避免破坏用户已设定的缩放与位置）
 let resizeTimer;
 window.addEventListener("resize", () => {
@@ -2705,6 +2707,7 @@ window.addEventListener("resize", () => {
     return () => {
       lifecycleAbort.abort();
       clearTimeout(resizeTimer);
+      window.cancelAnimationFrame(initialFitFrame);
       if (viewportController) viewportController.destroy();
       viewportController = null;
     };
