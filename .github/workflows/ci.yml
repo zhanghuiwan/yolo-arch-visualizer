@@ -15,6 +15,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Check browser scripts
+        run: |
+          node --check public/shared/architecture-viewport.js
+          node --check public/yolo11-arch/versions.js
+          node --check public/yolo11-arch/app.js
       - name: Type check
         run: npm run typecheck
       - name: Build static site
