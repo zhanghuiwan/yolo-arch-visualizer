@@ -1,21 +1,4 @@
 import type { Metadata } from "next";
 import "./globals.css";
-
-export const metadata: Metadata = {
-  title: "YOLO Architecture Visualizer | YOLO 网络结构动态图解",
-  description: "Interactive YOLO architecture visualizer for YOLOv5, YOLOv8, YOLO11, and YOLO26. 支持多版本、多模型规模、模块展开和 YAML 计算说明。",
-  keywords: ["YOLO", "YOLOv5", "YOLOv8", "YOLO11", "YOLO26", "Ultralytics", "architecture visualizer", "网络结构", "深度学习", "目标检测"],
-  authors: [{ name: "Ultralytics YOLO" }],
-};
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="zh-CN" suppressHydrationWarning>
-      <body>{children}</body>
-    </html>
-  );
-}
+export const metadata:Metadata={title:"Vision Architecture Visualizer | 计算机视觉网络架构可视化",description:"交互式计算机视觉网络架构可视化平台，支持 YOLO 系列与 DETR，查看模块结构、Tensor Shape、训练与推理数据流。",keywords:["Computer Vision","YOLO","DETR","Architecture Visualizer","网络结构","深度学习"]};
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="zh-CN" suppressHydrationWarning><body>{children}</body></html>;}
