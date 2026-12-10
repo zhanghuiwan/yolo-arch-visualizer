@@ -12,8 +12,9 @@ import ArchitectureInspector from "./ArchitectureInspector";
 import styles from "./ArchitectureCanvas.module.css";
 
 export default function ArchitectureCanvas({ graph }: { graph: ArchitectureGraph }) {
+  const initialSelection = graph.defaultSelection?.inference || graph.views.inference.nodeIds[0] || graph.nodes[0]?.id || "";
   const [mode, setMode] = useState<"inference" | "training">("inference");
-  const [selected, setSelected] = useState("encoder");
+  const [selected, setSelected] = useState(initialSelection);
   const [detailOpen, setDetailOpen] = useState(false);
   const [zoom, setZoom] = useState(0.7);
   const [controller, setController] = useState<ArchitectureViewportController | null>(null);
@@ -41,16 +42,16 @@ export default function ArchitectureCanvas({ graph }: { graph: ArchitectureGraph
 
   const changeMode = (nextMode: "inference" | "training") => {
     setMode(nextMode);
-    setSelected(nextMode === "inference" ? "encoder" : "hungarian");
+    setSelected(graph.defaultSelection?.[nextMode] || graph.views[nextMode].nodeIds[0] || graph.nodes[0]?.id || "");
     setDetailOpen(false);
   };
 
   return (
     <section className={styles.root}>
       <div className={styles.modeHeader}>
-        <div className={styles.modeTabs} role="tablist" aria-label="架构视图">
-          <button className={mode === "inference" ? styles.modeTabActive : styles.modeTab} type="button" role="tab" aria-selected={mode === "inference"} onClick={() => changeMode("inference")}>前向推理</button>
-          <button className={mode === "training" ? styles.modeTabActive : styles.modeTab} type="button" role="tab" aria-selected={mode === "training"} onClick={() => changeMode("training")}>训练与匹配</button>
+        <div className="version-switch architecture-mode-switch" role="tablist" aria-label="架构视图">
+          <button className={`version-button${mode === "inference" ? " active" : ""}`} type="button" role="tab" aria-selected={mode === "inference"} onClick={() => changeMode("inference")}>前向推理</button>
+          <button className={`version-button${mode === "training" ? " active" : ""}`} type="button" role="tab" aria-selected={mode === "training"} onClick={() => changeMode("training")}>训练与匹配</button>
         </div>
         <p className={styles.description}>{view.description}</p>
       </div>
@@ -62,7 +63,7 @@ export default function ArchitectureCanvas({ graph }: { graph: ArchitectureGraph
         <ArchitectureViewport width={view.canvas.width} height={view.canvas.height} fitKey={mode}
           label={`${graph.name} · ${view.label}`} onControllerReady={handleController}
           onZoomChange={handleZoomChange} onCanvasClick={handleCanvasClick}>
-          <defs><marker id={markerId} markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8497a4"/></marker></defs>
+          <defs><marker id={markerId} markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="oklch(0.560 0.026 220)"/></marker></defs>
           <rect x="0" y="0" width={view.canvas.width} height={view.canvas.height} fill={theme.canvas?.background || "transparent"} pointerEvents="none"/>
           <g>{edges.map((edge) => <ArchitectureEdge key={edge.id} edge={edge} layout={graph.layout} theme={theme} markerId={markerId}/>)}</g>
           <g>{nodes.map((node) => {

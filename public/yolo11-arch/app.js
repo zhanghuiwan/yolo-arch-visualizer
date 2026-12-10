@@ -1,3 +1,10 @@
+(function registerYoloArchitecture(global) {
+  "use strict";
+  let activeCleanup = null;
+
+  function mountYoloArchitecture() {
+    if (!document.querySelector("#diagramScroll")) return null;
+    const lifecycleAbort = new AbortController();
 // ===== 多版本数据从 versions.js 加载（必须在 app.js 之前加载）=====
 // window.YOLO_VERSIONS: { v5, v8, v11, v26 }
 // window.YOLO_SHARED: 共享常量（COLORS / NS / NODE / EXPANDED_SPECS_BASE / UNIT_INFO_BASE / UNIT_INNER_BASE / PARAM_GLOSSARY）
@@ -2301,7 +2308,7 @@ function bindZoom() {
     else if (event.key === "f" || event.key === "F") { event.preventDefault(); fitDiagram(); }
     else if (event.key === "+" || event.key === "=") { event.preventDefault(); updateZoom(state.zoom + 0.12); }
     else if (event.key === "-") { event.preventDefault(); updateZoom(state.zoom - 0.12); }
-  });
+  }, { signal: lifecycleAbort.signal });
 }
 
 /** 兼容原有初始化顺序；实际拖动画布逻辑由共享控制器统一处理。 */
@@ -2335,7 +2342,7 @@ function bindDrawer() {
     if (event.target.closest?.(".node-hit")) return;
     if (event.target.closest?.(".unit-card")) return;
     closeDetailDrawer();
-  });
+  }, { signal: lifecycleAbort.signal });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       if (compareModal()?.classList.contains("is-open")) { closeCompareModal(); return; }
@@ -2349,7 +2356,7 @@ function bindDrawer() {
       closeReferenceModal();
       closeCompareModal();
     }
-  });
+  }, { signal: lifecycleAbort.signal });
 }
 
 // ====== 子模块说明已迁移到右侧抽屉（栈式导航）======
@@ -2661,7 +2668,7 @@ function bindVersionSwitch() {
         render();
       }
     }
-  });
+  }, { signal: lifecycleAbort.signal });
 }
 
 function render() {
@@ -2683,13 +2690,37 @@ bindReferenceModal();
 bindCompareModal();
 bindVersionSwitch();
 render();
-window.requestAnimationFrame(() => fitDiagram());
+const initialFitFrame = window.requestAnimationFrame(() => {
+  if (diagramScroll?.isConnected) fitDiagram();
+});
 // 窗口大小变化时仅刷新缩放显示，不强制适屏（避免破坏用户已设定的缩放与位置）
 let resizeTimer;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
+    viewportController?.refresh();
     zoomRange.value = Math.round(state.zoom * 100);
     zoomReadout.textContent = `${Math.round(state.zoom * 100)}%`;
   }, 200);
-});
+}, { signal: lifecycleAbort.signal });
+
+    return () => {
+      lifecycleAbort.abort();
+      clearTimeout(resizeTimer);
+      window.cancelAnimationFrame(initialFitFrame);
+      if (viewportController) viewportController.destroy();
+      viewportController = null;
+    };
+  }
+
+  global.YoloArchitectureApp = {
+    mount() {
+      if (!document.querySelector("#diagramScroll") || activeCleanup) return;
+      activeCleanup = mountYoloArchitecture();
+    },
+    unmount() {
+      if (activeCleanup) activeCleanup();
+      activeCleanup = null;
+    },
+  };
+})(window);
