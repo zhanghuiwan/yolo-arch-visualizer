@@ -5,6 +5,7 @@ declare global {
 
   interface ArchitectureViewportController {
     apply(): void;
+    refresh(): void;
     zoomTo(value: number, resetPan?: boolean): ArchitectureViewportState;
     zoomAt(value: number, clientX?: number, clientY?: number): ArchitectureViewportState;
     panBy(dx: number, dy: number): ArchitectureViewportState;
@@ -29,5 +30,6 @@ declare global {
         onPanEnd?: (moved: boolean) => void;
       }): ArchitectureViewportController;
     };
+    YoloArchitectureApp?: { mount(): void; unmount(): void };
   }
 }

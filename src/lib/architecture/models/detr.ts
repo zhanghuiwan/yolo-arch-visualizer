@@ -5,6 +5,7 @@ export const DETR_GRAPH = {
   name: "DETR (ResNet-50)",
   family: "Transformer Object Detection",
   description: "原始 DETR：ResNet-50 单尺度特征 + Transformer Encoder–Decoder + 固定数量可学习 Object Queries + 集合预测。",
+  defaultSelection: { inference: "encoder", training: "hungarian" },
   nodes: [
     { id:"image", title:"Input Image", subtitle:"RGB image", kind:"input", section:"forward", summary:"输入 RGB 图像。批处理时不同尺寸图像会 padding，并使用 mask 标记填充区域。", inputs:[{name:"image",shape:["B",3,"H0","W0"]}], outputs:[{name:"image",shape:["B",3,"H","W"]}], details:["H、W 是预处理后的尺寸，受短边 resize 与长边上限约束。","批处理时 padding，并生成有效区域 mask。"], sourceUrl:"https://github.com/facebookresearch/detr/blob/main/datasets/transforms.py" },
     { id:"backbone", title:"ResNet-50 Backbone", subtitle:"Stem + [3, 4, 6, 3] Bottleneck stages", kind:"backbone", section:"forward", summary:"ResNet-50 提取最后一阶段 C5 特征。原始 DETR 默认只使用最后 stage 输出，不构建 YOLO 式 FPN/PAN Neck。", repeat:"Stem + Layer1 ×3 + Layer2 ×4 + Layer3 ×6 + Layer4 ×3", inputs:[{name:"image",shape:["B",3,"H","W"]}], outputs:[{name:"C5",shape:["B",2048,"Hf","Wf"]}], parameters:[{name:"output stride",value:"32"},{name:"channels",value:"2048"}], details:["Stem：7×7 Conv(stride 2) + BN + ReLU + 3×3 MaxPool(stride 2)。","Layer1/2/3/4 分别含 3/4/6/3 个 Bottleneck。","各 stage 输出通道分别为 256/512/1024/2048。","总下采样步长为 32；重复的 Bottleneck 按 stage 折叠展示。"], sourceUrl:"https://github.com/facebookresearch/detr/blob/main/models/backbone.py" },

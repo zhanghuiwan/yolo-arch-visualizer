@@ -28,5 +28,7 @@ export type NodeLayout = { x: number; y: number; width: number; height: number }
 export type ArchitectureView = { label: string; description: string; nodeIds: string[]; edgeIds: string[]; canvas: { width: number; height: number } };
 export type ArchitectureGraph = {
   id: string; name: string; family: string; description: string; nodes: ArchitectureNode[]; edges: ArchitectureEdge[];
-  layout: Record<string, NodeLayout>; theme?: ArchitectureTheme; views: { inference: ArchitectureView; training: ArchitectureView };
+  layout: Record<string, NodeLayout>; theme?: ArchitectureTheme;
+  defaultSelection?: { inference?: string; training?: string };
+  views: { inference: ArchitectureView; training: ArchitectureView };
 };

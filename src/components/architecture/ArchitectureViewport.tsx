@@ -33,10 +33,7 @@ export default function ArchitectureViewport({
     if (!viewport || !canvas || !window.ArchitectureViewport) return;
 
     const controller = window.ArchitectureViewport.create({
-      viewport,
-      canvas,
-      minZoom: 0.01,
-      maxZoom: 2.2,
+      viewport, canvas, minZoom: 0.01, maxZoom: 2.2,
       interactiveSelector: ".node-hit, .unit-card, .architecture-controls, [data-no-pan], button, input, a",
       getCanvasSize: () => sizeRef.current,
       getView: () => viewRef.current,
@@ -45,9 +42,10 @@ export default function ArchitectureViewport({
     });
     controllerRef.current = controller;
     callbacksRef.current.onControllerReady?.(controller);
-    controller.fit();
+    const frame = window.requestAnimationFrame(() => controller.refresh());
 
     return () => {
+      window.cancelAnimationFrame(frame);
       controller.destroy();
       controllerRef.current = null;
       callbacksRef.current.onControllerReady?.(null);
@@ -63,23 +61,10 @@ export default function ArchitectureViewport({
   }, [fitKey]);
 
   return (
-    <div
-      ref={viewportRef}
-      className={`diagram-scroll ${styles.viewport}`}
-      tabIndex={0}
-      role="region"
-      aria-label={label}
-    >
-      <svg
-        ref={canvasRef}
-        className={styles.canvas}
-        viewBox={`0 0 ${width} ${height}`}
-        width={width}
-        height={height}
-        role="group"
-        aria-label={label}
-        onClick={(event) => callbacksRef.current.onCanvasClick?.(event)}
-      >
+    <div ref={viewportRef} className={`diagram-scroll ${styles.viewport}`} tabIndex={0} role="region" aria-label={label}>
+      <svg ref={canvasRef} className={styles.canvas} viewBox={`0 0 ${width} ${height}`}
+        width={width} height={height} role="group" aria-label={label}
+        onClick={(event) => callbacksRef.current.onCanvasClick?.(event)}>
         {children}
       </svg>
     </div>

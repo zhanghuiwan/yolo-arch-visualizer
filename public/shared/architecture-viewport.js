@@ -13,18 +13,51 @@
       this.pan = null;
       this.suppressClick = false;
       this.destroyed = false;
+      this.hasFit = false;
+      this.wasUnavailable = false;
       this.handleWheel = this.handleWheel.bind(this);
       this.handlePointerDown = this.handlePointerDown.bind(this);
       this.handlePointerMove = this.handlePointerMove.bind(this);
       this.handlePointerEnd = this.handlePointerEnd.bind(this);
       this.handleKeyDown = this.handleKeyDown.bind(this);
+      this.handleRefresh = this.handleRefresh.bind(this);
+      this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
       this.viewport.addEventListener("wheel", this.handleWheel, { passive: false });
       this.viewport.addEventListener("pointerdown", this.handlePointerDown);
       this.viewport.addEventListener("keydown", this.handleKeyDown);
       global.addEventListener("pointermove", this.handlePointerMove);
       global.addEventListener("pointerup", this.handlePointerEnd);
       global.addEventListener("pointercancel", this.handlePointerEnd);
-      this.apply();
+      global.addEventListener("resize", this.handleRefresh, { passive: true });
+      global.addEventListener("pageshow", this.handleRefresh);
+      global.document.addEventListener("visibilitychange", this.handleVisibilityChange);
+      this.resizeObserver = typeof global.ResizeObserver === "function"
+        ? new global.ResizeObserver(this.handleRefresh)
+        : null;
+      this.resizeObserver?.observe(this.viewport);
+      this.refresh();
+    }
+
+    handleRefresh() {
+      this.refresh();
+    }
+
+    handleVisibilityChange() {
+      if (global.document.visibilityState !== "hidden") this.refresh();
+    }
+
+    refresh() {
+      if (this.destroyed || !this.viewport) return;
+      const width = this.viewport.clientWidth;
+      const height = this.viewport.clientHeight;
+      if (width <= 0 || height <= 0) {
+        this.wasUnavailable = true;
+        return;
+      }
+      const shouldFit = !this.hasFit || this.wasUnavailable;
+      this.wasUnavailable = false;
+      if (shouldFit) this.fit();
+      else this.apply();
     }
 
     readView() {
@@ -89,13 +122,21 @@
 
     fit(padding = 32, maxZoom = 1.2) {
       const size = this.readSize();
-      const width = Math.max(1, this.viewport.clientWidth - padding);
-      const height = Math.max(1, this.viewport.clientHeight - padding);
+      const viewportWidth = this.viewport.clientWidth;
+      const viewportHeight = this.viewport.clientHeight;
+      if (viewportWidth <= 0 || viewportHeight <= 0) {
+        this.wasUnavailable = true;
+        return this.readView();
+      }
+      const width = Math.max(1, viewportWidth - padding);
+      const height = Math.max(1, viewportHeight - padding);
       const zoom = clamp(Math.min(maxZoom, width / size.width, height / size.height), this.minZoom, this.maxZoom);
+      this.hasFit = true;
+      this.wasUnavailable = false;
       return this.commit({
         zoom,
-        panX: Math.max(0, (this.viewport.clientWidth - size.width * zoom) / 2),
-        panY: Math.max(0, (this.viewport.clientHeight - size.height * zoom) / 2),
+        panX: Math.max(0, (viewportWidth - size.width * zoom) / 2),
+        panY: Math.max(0, (viewportHeight - size.height * zoom) / 2),
       });
     }
 
@@ -161,6 +202,10 @@
       global.removeEventListener("pointermove", this.handlePointerMove);
       global.removeEventListener("pointerup", this.handlePointerEnd);
       global.removeEventListener("pointercancel", this.handlePointerEnd);
+      global.removeEventListener("resize", this.handleRefresh);
+      global.removeEventListener("pageshow", this.handleRefresh);
+      global.document.removeEventListener("visibilitychange", this.handleVisibilityChange);
+      this.resizeObserver?.disconnect();
       this.viewport.classList.remove("is-panning");
     }
   }
