@@ -7,6 +7,8 @@ type Props = {
   width: number;
   height: number;
   fitKey?: string;
+  initialZoom?: number;
+  fitOnMount?: boolean;
   label: string;
   onControllerReady?: (controller: ArchitectureViewportController | null) => void;
   onZoomChange?: (zoom: number) => void;
@@ -15,13 +17,14 @@ type Props = {
 };
 
 export default function ArchitectureViewport({
-  width, height, fitKey = "", label, onControllerReady, onZoomChange, onCanvasClick, children,
+  width, height, fitKey = "", initialZoom = 0.7, fitOnMount = true, label,
+  onControllerReady, onZoomChange, onCanvasClick, children,
 }: Props) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<SVGSVGElement>(null);
   const controllerRef = useRef<ArchitectureViewportController | null>(null);
   const sizeRef = useRef({ width, height });
-  const viewRef = useRef<ArchitectureViewportState>({ zoom: 0.7, panX: 0, panY: 0 });
+  const viewRef = useRef<ArchitectureViewportState>({ zoom: initialZoom, panX: 0, panY: 0 });
   const callbacksRef = useRef({ onControllerReady, onZoomChange, onCanvasClick });
 
   callbacksRef.current = { onControllerReady, onZoomChange, onCanvasClick };
@@ -33,7 +36,7 @@ export default function ArchitectureViewport({
     if (!viewport || !canvas || !window.ArchitectureViewport) return;
 
     const controller = window.ArchitectureViewport.create({
-      viewport, canvas, minZoom: 0.01, maxZoom: 2.2,
+      viewport, canvas, minZoom: 0.01, maxZoom: 2.2, fitOnMount,
       interactiveSelector: ".node-hit, .unit-card, .architecture-controls, [data-no-pan], button, input, a",
       getCanvasSize: () => sizeRef.current,
       getView: () => viewRef.current,
@@ -42,6 +45,13 @@ export default function ArchitectureViewport({
     });
     controllerRef.current = controller;
     callbacksRef.current.onControllerReady?.(controller);
+    if (!fitOnMount) {
+      controller.zoomTo(initialZoom, true);
+      controller.panBy(
+        Math.max(0, (viewport.clientWidth - sizeRef.current.width * initialZoom) / 2),
+        Math.max(0, (viewport.clientHeight - sizeRef.current.height * initialZoom) / 2),
+      );
+    }
     const frame = window.requestAnimationFrame(() => controller.refresh());
 
     return () => {
@@ -50,7 +60,7 @@ export default function ArchitectureViewport({
       controllerRef.current = null;
       callbacksRef.current.onControllerReady?.(null);
     };
-  }, []);
+  }, [fitOnMount, initialZoom]);
 
   useEffect(() => {
     controllerRef.current?.apply();

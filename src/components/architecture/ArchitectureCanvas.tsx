@@ -16,7 +16,7 @@ export default function ArchitectureCanvas({ graph }: { graph: ArchitectureGraph
   const [mode, setMode] = useState<"inference" | "training">("inference");
   const [selected, setSelected] = useState(initialSelection);
   const [detailOpen, setDetailOpen] = useState(false);
-  const [zoom, setZoom] = useState(0.7);
+  const [zoom, setZoom] = useState(0.45);
   const [controller, setController] = useState<ArchitectureViewportController | null>(null);
   const controllerRef = useRef<ArchitectureViewportController | null>(null);
   const view = graph.views[mode];
@@ -64,7 +64,7 @@ export default function ArchitectureCanvas({ graph }: { graph: ArchitectureGraph
           <ArchitectureLegend theme={theme}/>
           <ArchitectureZoomControls controller={controller} zoom={zoom}/>
         </div>
-        <ArchitectureViewport width={view.canvas.width} height={view.canvas.height} fitKey={mode}
+        <ArchitectureViewport width={view.canvas.width} height={view.canvas.height} initialZoom={0.45} fitOnMount={false}
           label={`${graph.name} · ${view.label}`} onControllerReady={handleController}
           onZoomChange={handleZoomChange} onCanvasClick={handleCanvasClick}>
           <defs><marker id={markerId} markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="oklch(0.560 0.026 220)"/></marker></defs>

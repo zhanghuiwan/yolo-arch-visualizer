@@ -13,7 +13,7 @@
       this.pan = null;
       this.suppressClick = false;
       this.destroyed = false;
-      this.hasFit = false;
+      this.hasFit = options.fitOnMount === false;
       this.wasUnavailable = false;
       this.handleWheel = this.handleWheel.bind(this);
       this.handlePointerDown = this.handlePointerDown.bind(this);
@@ -54,14 +54,14 @@
         this.wasUnavailable = true;
         return;
       }
-      const shouldFit = !this.hasFit || this.wasUnavailable;
+      const shouldFit = this.options.fitOnMount !== false && (!this.hasFit || this.wasUnavailable);
       this.wasUnavailable = false;
       if (shouldFit) this.fit();
       else this.apply();
     }
 
     readView() {
-      return this.options.getView?.() || this.view || { zoom: 0.7, panX: 0, panY: 0 };
+      return this.options.getView?.() || this.view || { zoom: 0.45, panX: 0, panY: 0 };
     }
 
     readSize() {
@@ -140,7 +140,7 @@
       });
     }
 
-    reset(zoom = 0.7) { return this.zoomTo(zoom, true); }
+    reset(zoom = 0.45) { return this.zoomTo(zoom, true); }
     consumeClickSuppression() {
       const value = this.suppressClick;
       this.suppressClick = false;
@@ -187,7 +187,7 @@
 
     handleKeyDown(event) {
       if (this.isInteractiveTarget(event.target)) return;
-      if (event.key === "0") { event.preventDefault(); this.reset(0.7); }
+      if (event.key === "0") { event.preventDefault(); this.reset(0.45); }
       else if (event.key === "f" || event.key === "F") { event.preventDefault(); this.fit(); }
       else if (event.key === "+" || event.key === "=") { event.preventDefault(); this.zoomTo(this.readView().zoom + 0.12); }
       else if (event.key === "-") { event.preventDefault(); this.zoomTo(this.readView().zoom - 0.12); }

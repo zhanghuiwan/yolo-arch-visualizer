@@ -15,7 +15,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="zh-CN" suppressHydrationWarning>
       <body>
         {children}
-        <Script src={`${basePath}/shared/architecture-viewport.js`} strategy="beforeInteractive" />
+        <Script src={`${basePath}/shared/architecture-viewport.js?v=20261211-ui5`} strategy="beforeInteractive" />
       </body>
     </html>
   );

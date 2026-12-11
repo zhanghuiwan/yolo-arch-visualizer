@@ -20,7 +20,7 @@ export default function ArchitectureZoomControls({ controller, zoom }: Props) {
           ))}
           <button className="preset-button" type="button" onClick={() => controller?.fit()}>适屏</button>
         </div>
-        <button className="icon-button" type="button" aria-label="重置缩放" onClick={() => controller?.reset(0.7)}>↺</button>
+        <button className="icon-button" type="button" aria-label="重置缩放" onClick={() => controller?.reset(0.45)}>↺</button>
       </div>
       <span className="zoom-readout">{Math.round(zoom * 100)}%</span>
     </div>

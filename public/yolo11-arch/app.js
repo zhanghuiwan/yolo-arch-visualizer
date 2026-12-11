@@ -170,7 +170,7 @@ let state = {
   lang: getInitialLang(),
   versionKey: "v11",
   modelKey: "n",
-  zoom: 0.7,
+  zoom: 0.45,
   panX: 0,
   panY: 0,
   selectedId: 2,
@@ -2219,6 +2219,7 @@ function ensureArchitectureViewport() {
   viewportController = window.ArchitectureViewport.create({
     viewport: diagramScroll,
     canvas: diagram,
+    fitOnMount: false,
     minZoom: 0.01,
     maxZoom: 2.2,
     interactiveSelector: ".node-hit, .unit-card, .zoom-tools, .reference-trigger, .detail-panel, .reference-modal, .compare-modal, button, input, a",
@@ -2267,7 +2268,7 @@ function bindZoom() {
   ensureArchitectureViewport();
   document.querySelector("#zoomOut").addEventListener("click", () => updateZoom(state.zoom - 0.12));
   document.querySelector("#zoomIn").addEventListener("click", () => updateZoom(state.zoom + 0.12));
-  document.querySelector("#zoomReset").addEventListener("click", () => updateZoom(0.7, true));
+  document.querySelector("#zoomReset").addEventListener("click", () => updateZoom(0.45, true));
   document.querySelector("#zoomFit").addEventListener("click", fitDiagram);
   document.querySelectorAll("[data-zoom]").forEach((button) => {
     button.addEventListener("click", () => updateZoom(Number(button.dataset.zoom), true));
@@ -2276,7 +2277,7 @@ function bindZoom() {
   document.addEventListener("keydown", (event) => {
     if (event.target.closest?.('[role="dialog"]')) return;
     if (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA") return;
-    if (event.key === "0") { event.preventDefault(); updateZoom(0.7, true); }
+    if (event.key === "0") { event.preventDefault(); updateZoom(0.45, true); }
     else if (event.key === "f" || event.key === "F") { event.preventDefault(); fitDiagram(); }
     else if (event.key === "+" || event.key === "=") { event.preventDefault(); updateZoom(state.zoom + 0.12); }
     else if (event.key === "-") { event.preventDefault(); updateZoom(state.zoom - 0.12); }
@@ -2662,7 +2663,16 @@ bindCompareModal();
 bindVersionSwitch();
 render();
 const initialFitFrame = window.requestAnimationFrame(() => {
-  if (diagramScroll?.isConnected) fitDiagram();
+  if (!diagramScroll?.isConnected) return;
+  const controller = ensureArchitectureViewport();
+  controller.zoomTo(0.45, true);
+  controller.panBy(
+    Math.max(0, (diagramScroll.clientWidth - currentCanvasWidth * 0.45) / 2),
+    Math.max(0, (diagramScroll.clientHeight - currentCanvasHeight * 0.45) / 2),
+  );
+  zoomRange.value = "45";
+  zoomReadout.textContent = "45%";
+  updateActiveZoomPreset();
 });
 // 窗口大小变化时仅刷新缩放显示，不强制适屏（避免破坏用户已设定的缩放与位置）
 let resizeTimer;

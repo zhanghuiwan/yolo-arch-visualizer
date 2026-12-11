@@ -42,7 +42,7 @@ export default function YOLOPage() {
               <div className="toolbar-actions">
                 <div className="zoom-tools" aria-label="缩放画布" data-i18n-aria="zoom.toolsAria">
                   <button className="icon-button" id="zoomOut" type="button">−</button>
-                  <input id="zoomRange" type="range" min="1" max="220" defaultValue={70} aria-label="缩放比例" />
+                  <input id="zoomRange" type="range" min="1" max="220" defaultValue={45} aria-label="缩放比例" />
                   <button className="icon-button" id="zoomIn" type="button">+</button>
                   <div className="zoom-presets" id="zoomPresets">
                     <button className="preset-button" type="button" data-zoom="0.6">60%</button>
@@ -54,7 +54,7 @@ export default function YOLOPage() {
                 </div>
                 <button id="compareTrigger" className="reference-trigger" type="button"><span aria-hidden="true">↔</span> <span data-i18n="compare.button">版本对比</span></button>
                 <button id="referenceTrigger" className="reference-trigger" type="button"><span aria-hidden="true">📚</span> <span data-i18n="reference.button">知识库</span></button>
-                <span className="zoom-readout" id="zoomReadout">70%</span>
+                <span className="zoom-readout" id="zoomReadout">45%</span>
               </div>
             </div>
             <div className="diagram-scroll" id="diagramScroll" tabIndex={0}>
@@ -97,8 +97,8 @@ export default function YOLOPage() {
 
 
 
-      <Script id="yolo-versions" src={assetBase + "/yolo11-arch/versions.js?v=20261211-ui4"} strategy="afterInteractive" />
-      <Script id="yolo-app" src={assetBase + "/yolo11-arch/app.js?v=20261211-ui4"} strategy="afterInteractive"
+      <Script id="yolo-versions" src={assetBase + "/yolo11-arch/versions.js?v=20261211-ui5"} strategy="afterInteractive" />
+      <Script id="yolo-app" src={assetBase + "/yolo11-arch/app.js?v=20261211-ui5"} strategy="afterInteractive"
         onReady={() => window.YoloArchitectureApp?.mount()} />
     </div>
   );
