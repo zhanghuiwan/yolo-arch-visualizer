@@ -29,7 +29,7 @@ export default function ArchitectureNodeCard({ node, layout, theme, selected, on
   const stacked = visual.variant === "stacked" || Boolean(repeat);
   const dividerX = layout.width - 56;
   const contentWidth = Math.max(72, layout.width - 82);
-  const titleFontSize = layout.width >= 270 ? 20 : layout.width >= 220 ? 17 : 15;
+  const titleFontSize = layout.width >= 270 ? 17 : 15;
   const fits = (value: string, fontSize: number) => value.length * fontSize * 0.56 > contentWidth ? contentWidth : undefined;
   const badge = visual.badge || (repeat ? `×${repeat}` : KIND_BADGES[node.kind] || node.kind.toUpperCase());
 

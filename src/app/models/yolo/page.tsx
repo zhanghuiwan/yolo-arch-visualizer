@@ -97,8 +97,8 @@ export default function YOLOPage() {
 
 
 
-      <Script id="yolo-versions" src={assetBase + "/yolo11-arch/versions.js?v=20261210-ui3"} strategy="afterInteractive" />
-      <Script id="yolo-app" src={assetBase + "/yolo11-arch/app.js?v=20261210-ui3"} strategy="afterInteractive"
+      <Script id="yolo-versions" src={assetBase + "/yolo11-arch/versions.js?v=20261211-ui4"} strategy="afterInteractive" />
+      <Script id="yolo-app" src={assetBase + "/yolo11-arch/app.js?v=20261211-ui4"} strategy="afterInteractive"
         onReady={() => window.YoloArchitectureApp?.mount()} />
     </div>
   );

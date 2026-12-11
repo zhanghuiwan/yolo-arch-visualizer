@@ -24,9 +24,9 @@
   // ============ 共享常量 ============
   const NS = "http://www.w3.org/2000/svg";
   const INPUT_SIZE = 640;
-  const NODE = { width: 290, height: 92 };
+  const NODE = { width: 220, height: 92 };
   const EXPANDED_DETECT = { width: 320, height: 220 };
-  const DETECT_NODE = { width: 260, height: 84 };
+  const DETECT_NODE = { width: 220, height: 92 };
   const SVG_SIZE = { width: 1720, height: 1600 };
 
   const COLORS = {

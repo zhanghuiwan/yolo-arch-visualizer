@@ -930,9 +930,9 @@ function drawLayerNode(svg, layer) {
   });
   group.appendChild(svgEl("line", { x1: layer.x + NODE.width - 56, y1: layer.y, x2: layer.x + NODE.width - 56, y2: layer.y + NODE.height, stroke: "oklch(0.620 0.030 220)", "stroke-width": 1 }));
   const contentWidth = NODE.width - 78;
-  addText(group, trimToUnits(layer.module, maxTextUnits(contentWidth, 20)), layer.x + 16, layer.y + 28, {
+  addText(group, trimToUnits(layer.module, maxTextUnits(contentWidth, 15)), layer.x + 16, layer.y + 28, {
     fill: COLORS.ink,
-    "font-size": 20,
+    "font-size": 15,
     "font-weight": 860,
   });
   addText(group, fitTextLines(nodeMetaLine(layer), contentWidth, 13, 1), layer.x + 16, layer.y + 54, {

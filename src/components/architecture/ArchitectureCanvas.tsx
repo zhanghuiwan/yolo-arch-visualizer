@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import type { ArchitectureGraph } from "../../lib/architecture/types";
+import { ARCHITECTURE_NODE_SIZE, type ArchitectureGraph } from "../../lib/architecture/types";
 import { DEFAULT_ARCHITECTURE_THEME } from "../../lib/architecture/theme";
 import ArchitectureViewport from "./ArchitectureViewport";
 import ArchitectureNodeCard from "./ArchitectureNodeCard";
@@ -23,6 +23,9 @@ export default function ArchitectureCanvas({ graph }: { graph: ArchitectureGraph
   const theme = graph.theme || DEFAULT_ARCHITECTURE_THEME;
   const nodes = useMemo(() => graph.nodes.filter((node) => view.nodeIds.includes(node.id)), [graph.nodes, view.nodeIds]);
   const edges = useMemo(() => graph.edges.filter((edge) => view.edgeIds.includes(edge.id)), [graph.edges, view.edgeIds]);
+  const layout = useMemo(() => Object.fromEntries(
+    Object.entries(graph.layout).map(([id, item]) => [id, { ...item, ...ARCHITECTURE_NODE_SIZE }]),
+  ), [graph.layout]);
   const active = nodes.find((node) => node.id === selected) || nodes[0];
   const markerId = `architecture-arrow-${graph.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 
@@ -48,12 +51,14 @@ export default function ArchitectureCanvas({ graph }: { graph: ArchitectureGraph
 
   return (
     <section className={styles.root}>
-      <div className={styles.modeHeader}>
-        <div className="version-switch architecture-mode-switch" role="tablist" aria-label="架构视图">
-          <button className={`version-button${mode === "inference" ? " active" : ""}`} type="button" role="tab" aria-selected={mode === "inference"} onClick={() => changeMode("inference")}>前向推理</button>
-          <button className={`version-button${mode === "training" ? " active" : ""}`} type="button" role="tab" aria-selected={mode === "training"} onClick={() => changeMode("training")}>训练与匹配</button>
+      {graph.showModeSwitch ? (
+        <div className={styles.modeHeader}>
+          <div className="version-switch architecture-mode-switch" role="tablist" aria-label="架构视图">
+            <button className={`version-button${mode === "inference" ? " active" : ""}`} type="button" role="tab" aria-selected={mode === "inference"} onClick={() => changeMode("inference")}>前向推理</button>
+            <button className={`version-button${mode === "training" ? " active" : ""}`} type="button" role="tab" aria-selected={mode === "training"} onClick={() => changeMode("training")}>训练与匹配</button>
+          </div>
         </div>
-      </div>
+      ) : null}
       <div className={`diagram-panel ${styles.panel}`}>
         <div className="diagram-toolbar">
           <ArchitectureLegend theme={theme}/>
@@ -64,11 +69,11 @@ export default function ArchitectureCanvas({ graph }: { graph: ArchitectureGraph
           onZoomChange={handleZoomChange} onCanvasClick={handleCanvasClick}>
           <defs><marker id={markerId} markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="oklch(0.560 0.026 220)"/></marker></defs>
           <rect x="0" y="0" width={view.canvas.width} height={view.canvas.height} fill={theme.canvas?.background || "transparent"} pointerEvents="none"/>
-          <g>{edges.map((edge) => <ArchitectureEdge key={edge.id} edge={edge} layout={graph.layout} theme={theme} markerId={markerId}/>)}</g>
+          <g>{edges.map((edge) => <ArchitectureEdge key={edge.id} edge={edge} layout={layout} theme={theme} markerId={markerId}/>)}</g>
           <g>{nodes.map((node) => {
-            const layout = graph.layout[node.id];
-            if (!layout) return null;
-            return <ArchitectureNodeCard key={node.id} node={node} layout={layout} theme={theme} selected={active?.id === node.id} onSelect={handleNodeSelect} shouldIgnoreClick={shouldIgnoreClick}/>;
+            const nodeLayout = layout[node.id];
+            if (!nodeLayout) return null;
+            return <ArchitectureNodeCard key={node.id} node={node} layout={nodeLayout} theme={theme} selected={active?.id === node.id} onSelect={handleNodeSelect} shouldIgnoreClick={shouldIgnoreClick}/>;
           })}</g>
         </ArchitectureViewport>
         <ArchitectureInspector node={active} open={detailOpen} onClose={() => setDetailOpen(false)}/>

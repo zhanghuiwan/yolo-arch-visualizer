@@ -6,6 +6,7 @@ export const DEIMV2_GRAPH = {
   id: "deimv2-x",
   name: "DEIMv2-X · DINOv3",
   family: "DINOv3-powered DETR",
+  showModeSwitch: true,
   description: "官方 DEIMv2-X DINOv3 配置。以 640×640 为例：DINOv3 ViT-S/16+ 与 STA 形成双分支特征提取，融合为 F3/F4/F5，再经 Hybrid Encoder、Top-300 Query Selection 和六层 DEIM Transformer Decoder。",
   defaultSelection: { inference: "fpn", training: "dn-query" },
   nodes: [

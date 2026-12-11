@@ -24,11 +24,13 @@ export type ArchitectureEdge = {
   id: string; from: string; to: string; label?: string; kind?: "data" | "position" | "training" | "auxiliary";
   fromSide?: AnchorSide; toSide?: AnchorSide; visual?: ArchitectureEdgeVisual;
 };
+export const ARCHITECTURE_NODE_SIZE = { width: 220, height: 92 } as const;
 export type NodeLayout = { x: number; y: number; width: number; height: number };
 export type ArchitectureView = { label: string; description: string; nodeIds: string[]; edgeIds: string[]; canvas: { width: number; height: number } };
 export type ArchitectureGraph = {
   id: string; name: string; family: string; description: string; nodes: ArchitectureNode[]; edges: ArchitectureEdge[];
   layout: Record<string, NodeLayout>; theme?: ArchitectureTheme;
   defaultSelection?: { inference?: string; training?: string };
+  showModeSwitch?: boolean;
   views: { inference: ArchitectureView; training: ArchitectureView };
 };
