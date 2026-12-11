@@ -22,6 +22,7 @@ declare global {
         canvas: SVGSVGElement;
         minZoom?: number;
         maxZoom?: number;
+        fitOnMount?: boolean;
         interactiveSelector?: string;
         getCanvasSize: () => { width: number; height: number };
         getView: () => ArchitectureViewportState;
