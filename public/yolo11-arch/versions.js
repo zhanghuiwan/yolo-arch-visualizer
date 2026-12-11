@@ -67,7 +67,7 @@
         zh: "Ultralytics YOLO · 多版本架构对比 · Detect P3/P4/P5",
         en: "Ultralytics YOLO · Multi-version architecture comparison · Detect P3/P4/P5",
       },
-      title: { zh: "YOLO 网络结构动态图解", en: "YOLO Architecture Visualizer" },
+      title: { zh: "YOLO", en: "YOLO" },
       controlsAria: { zh: "版本、模型规模与语言控制", en: "Version, model scale, and language controls" },
       versionSwitchAria: { zh: "选择 YOLO 版本", en: "Choose YOLO version" },
       modelSwitchAria: { zh: "选择模型规模", en: "Choose model scale" },

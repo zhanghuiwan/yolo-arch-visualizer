@@ -203,7 +203,6 @@ function restoreFocus(key, fallback = diagramScroll) {
 
 const modelSwitch = document.querySelector("#modelSwitch");
 const languageSwitch = document.querySelector("#languageSwitch");
-const summaryStrip = document.querySelector("#summaryStrip");
 const diagram = document.querySelector("#diagram");
 const detailSection = document.querySelector("#detailSection");
 const detailTitle = document.querySelector("#detailTitle");
@@ -683,32 +682,6 @@ function renderVersionSwitch() {
     versionSwitch.appendChild(button);
   });
   restoreFocus(focusKey);
-}
-
-function renderSummary() {
-  const model = currentScale();
-  const version = currentVersion();
-  const layers = resolveLayers(state.modelKey);
-  const selected = layers.find((layer) => layer.id === state.selectedId) || layers[2];
-  const metrics = [
-    [t("summary.version"), version.fullName],
-    [t("summary.selected"), `L${selected.id} ${selected.module}`],
-    [t("summary.scale"), `${version.name}${state.modelKey}`],
-    ["depth × width", `${model.depth} × ${model.width}`],
-    ["parameters", model.params],
-    ["GFLOPs @640", model.gflops],
-  ];
-
-  summaryStrip.innerHTML = metrics
-    .map(
-      ([label, value]) => `
-        <div class="metric">
-          <span>${label}</span>
-          <strong>${value}</strong>
-        </div>
-      `,
-    )
-    .join("");
 }
 
 function currentDetectTargets(layers) {
@@ -2198,7 +2171,6 @@ function selectLayer(id) {
   state.detailOpen = true;
   // 重置抽屉栈：仅保留当前 layer 作为根
   state.detailStack = [{ kind: "layer", id, layer }];
-  renderSummary();
   renderDiagram();
   renderDetail();
 }
@@ -2676,7 +2648,6 @@ function render() {
   renderLanguageSwitch();
   renderVersionSwitch();
   renderModelSwitch();
-  renderSummary();
   renderDiagram();
   renderDetail();
   if (referenceModal()?.classList.contains("is-open")) renderReferenceModal();

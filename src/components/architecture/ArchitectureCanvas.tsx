@@ -53,7 +53,6 @@ export default function ArchitectureCanvas({ graph }: { graph: ArchitectureGraph
           <button className={`version-button${mode === "inference" ? " active" : ""}`} type="button" role="tab" aria-selected={mode === "inference"} onClick={() => changeMode("inference")}>前向推理</button>
           <button className={`version-button${mode === "training" ? " active" : ""}`} type="button" role="tab" aria-selected={mode === "training"} onClick={() => changeMode("training")}>训练与匹配</button>
         </div>
-        <p className={styles.description}>{view.description}</p>
       </div>
       <div className={`diagram-panel ${styles.panel}`}>
         <div className="diagram-toolbar">

@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 
 type Props = {
-  kicker: string;
+  kicker?: string;
   title: string;
   subtitle?: string;
   description?: string;
@@ -20,7 +20,7 @@ export default function ModelPageHeader({
   return (
     <header className="topbar model-page-header">
       <div className="title-block">
-        <p className="source-label" data-i18n={kickerDataI18n}>{kicker}</p>
+        {kicker ? <p className="source-label" data-i18n={kickerDataI18n}>{kicker}</p> : null}
         <h1 data-i18n={titleDataI18n}>{title}</h1>
         {subtitle ? <p className="model-page-subtitle">{subtitle}</p> : null}
         {description ? <p className="model-page-description">{description}</p> : null}

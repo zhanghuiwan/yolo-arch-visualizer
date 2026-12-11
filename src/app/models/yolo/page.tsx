@@ -4,8 +4,6 @@ import { useEffect } from "react";
 import Script from "next/script";
 import ModelNav from "../../../components/ModelNav";
 import ModelPageHeader from "../../../components/ModelPageHeader";
-import ModelSectionHeading from "../../../components/ModelSectionHeading";
-import ModelMetricStrip from "../../../components/ModelMetricStrip";
 
 export default function YOLOPage() {
   const assetBase = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -21,7 +19,6 @@ export default function YOLOPage() {
       <ModelPageHeader
         kicker="Ultralytics YOLO · 多版本架构对比 · Detect P3/P4/P5"
         title="YOLO 网络结构动态图解"
-        kickerDataI18n="shell.kicker"
         titleDataI18n="shell.title"
         rightClassName="control-cluster"
       >
@@ -31,8 +28,6 @@ export default function YOLOPage() {
       </ModelPageHeader>
 
       <main className="app-shell">
-        <ModelMetricStrip id="summaryStrip" ariaLabel="当前模型摘要" ariaLabelI18n="shell.summaryAria" />
-        <ModelSectionHeading kicker="YOLO MODEL GRAPH" title="网络结构与数据流" meta="YOLOv5 · YOLOv8 · YOLO11 · YOLO26" />
         <section className="workspace">
           <div className="diagram-panel">
             <div className="diagram-toolbar">
@@ -100,15 +95,7 @@ export default function YOLOPage() {
         </div>
       </div>
 
-      <footer className="sources">
-        <span data-i18n="footer.sources">结构来源（Ultralytics 源码）：</span>
-        <a href="https://github.com/ultralytics/ultralytics/blob/main/ultralytics/cfg/models/v5/yolov5.yaml" target="_blank" rel="noreferrer">yolov5.yaml</a>
-        <a href="https://github.com/ultralytics/ultralytics/blob/main/ultralytics/cfg/models/v8/yolov8.yaml" target="_blank" rel="noreferrer">yolov8.yaml</a>
-        <a href="https://github.com/ultralytics/ultralytics/blob/main/ultralytics/cfg/models/11/yolo11.yaml" target="_blank" rel="noreferrer">yolo11.yaml</a>
-        <a href="https://github.com/ultralytics/ultralytics/blob/main/ultralytics/cfg/models/26/yolo26.yaml" target="_blank" rel="noreferrer">yolo26.yaml</a>
-        <a href="https://github.com/ultralytics/ultralytics/blob/main/ultralytics/nn/modules/block.py" target="_blank" rel="noreferrer">block.py</a>
-        <a href="https://github.com/ultralytics/ultralytics/blob/main/ultralytics/nn/modules/head.py" target="_blank" rel="noreferrer">head.py</a>
-      </footer>
+
 
       <Script id="yolo-versions" src={assetBase + "/yolo11-arch/versions.js?v=20261210-ui3"} strategy="afterInteractive" />
       <Script id="yolo-app" src={assetBase + "/yolo11-arch/app.js?v=20261210-ui3"} strategy="afterInteractive"
